@@ -611,10 +611,15 @@ with tab_workspace:
         columns = list(df.columns)
         api_key = os.environ.get("GEMINI_API_KEY", "")
         if not api_key:
-            try:
-                api_key = st.secrets.get("GEMINI_API_KEY", "")
-            except Exception:
-                api_key = ""
+            has_secrets_file = (
+                os.path.exists(os.path.join(".streamlit", "secrets.toml"))
+                or os.path.exists(os.path.expanduser("~/.streamlit/secrets.toml"))
+            )
+            if has_secrets_file:
+                try:
+                    api_key = st.secrets.get("GEMINI_API_KEY", "")
+                except Exception:
+                    api_key = ""
 
         col_left, col_right = st.columns([1.15, 1], gap="large")
 
